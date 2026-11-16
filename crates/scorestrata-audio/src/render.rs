@@ -238,7 +238,7 @@ fn apply_master_bus(
     let mut right = right;
     if config.stereo_width != 1.0 {
         for (l, r) in left.iter_mut().zip(&mut right) {
-            let mid = (*l + *r) * 0.5;
+            let mid = f32::midpoint(*l, *r);
             let side = (*l - *r) * 0.5 * config.stereo_width;
             *l = mid + side;
             *r = mid - side;

@@ -84,8 +84,8 @@ fn calculate_lufs(left: &[f32], right: &[f32]) -> f32 {
     }
     let mut sum_sq = 0.0f32;
     for i in 0..len {
-        let mono = (left[i] + right[i]) * 0.5;
-        sum_sq += mono * mono;
+        let mono = f32::midpoint(left[i], right[i]);
+        sum_sq = mono.mul_add(mono, sum_sq);
     }
     #[expect(
         clippy::cast_precision_loss,
@@ -132,8 +132,8 @@ fn calculate_crest_factor(left: &[f32], right: &[f32]) -> f32 {
     let mut sum_sq = 0.0f32;
     let mut max_peak = 0.0f32;
     for i in 0..len {
-        let mono = (left[i] + right[i]) * 0.5;
-        sum_sq += mono * mono;
+        let mono = f32::midpoint(left[i], right[i]);
+        sum_sq = mono.mul_add(mono, sum_sq);
         let peak = left[i].abs().max(right[i].abs());
         if peak > max_peak {
             max_peak = peak;
@@ -166,12 +166,12 @@ fn calculate_spectral_balance(left: &[f32], right: &[f32]) -> f32 {
     let mut low_energy = 0.0f32;
     let mut high_energy = 0.0f32;
     for i in 0..mid {
-        let mono = (left[i] + right[i]) * 0.5;
-        low_energy += mono * mono;
+        let mono = f32::midpoint(left[i], right[i]);
+        low_energy = mono.mul_add(mono, low_energy);
     }
     for i in mid..len {
-        let mono = (left[i] + right[i]) * 0.5;
-        high_energy += mono * mono;
+        let mono = f32::midpoint(left[i], right[i]);
+        high_energy = mono.mul_add(mono, high_energy);
     }
     if low_energy > 0.0 {
         high_energy / low_energy

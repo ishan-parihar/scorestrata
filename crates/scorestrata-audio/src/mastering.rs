@@ -113,9 +113,9 @@ impl Biquad {
         let alpha = w0.sin() / (2.0 * q);
         let a0 = 1.0 + alpha;
         Self {
-            b0: ((1.0 + cos_w) * 0.5) / a0,
+            b0: f32::midpoint(1.0, cos_w) / a0,
             b1: -(1.0 + cos_w) / a0,
-            b2: ((1.0 + cos_w) * 0.5) / a0,
+            b2: f32::midpoint(1.0, cos_w) / a0,
             a1: (-2.0 * cos_w) / a0,
             a2: (1.0 - alpha) / a0,
             ..Self::default()
@@ -171,7 +171,7 @@ impl Lr24 {
 /// Mid/side transform for one stereo frame, with width applied to `side`.
 #[inline]
 fn mid_side(width: f32, left: f32, right: f32) -> (f32, f32) {
-    let mid = (left + right) * 0.5;
+    let mid = f32::midpoint(left, right);
     let side = (left - right) * 0.5 * width;
     (mid + side, mid - side)
 }
@@ -246,7 +246,7 @@ pub fn apply_master_chain(
             // Mono-below: low band collapses to mono (side = 0).
             let l_low_m = mono_lp[0].tick(l_low);
             let r_low_m = mono_lp[1].tick(r_low);
-            let low_mid = (l_low_m + r_low_m) * 0.5;
+            let low_mid = f32::midpoint(l_low_m, r_low_m);
             let (l_low_w, r_low_w) = mid_side(mb.low_width, low_mid, low_mid);
 
             let (l_mid_w, r_mid_w) = mid_side(mb.mid_width, l_mid, r_mid);

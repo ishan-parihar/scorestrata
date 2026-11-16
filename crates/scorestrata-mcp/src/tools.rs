@@ -3541,9 +3541,7 @@ pub fn extend_arrangement(params: &ExtendArrangementParams) -> ToolReceipt {
             focus_uris: vec![],
             next_actions: vec!["get_project_summary".to_string()],
             cost: ToolCost::default(),
-            warnings: vec![format!(
-                "No project payload — supply the serialized project to mutate"
-            )],
+            warnings: vec!["No project payload — supply the serialized project to mutate".to_string()],
             dry_run: false,
             diagnostics: vec![],
         };

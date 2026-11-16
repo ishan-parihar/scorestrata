@@ -681,7 +681,7 @@ pub fn save_json<T: Serialize>(path: &Path, value: &T, label: &str) -> StorageRe
 /// # Errors
 ///
 /// Returns [`ScorestrataError::Io`] or [`ScorestrataError::Serialization`].
-pub fn load_json<T: for<'de> DeserializeOwned>(
+pub fn load_json<T: DeserializeOwned>(
     path: &Path,
     default: T,
     label: &str,

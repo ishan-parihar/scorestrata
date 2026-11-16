@@ -407,7 +407,7 @@ fn i24_sample(bytes: &[u8]) -> f32 {
 }
 
 /// Decode a little-endian 32-bit float sample (clamped to ±1).
-fn f32_sample(bytes: &[u8]) -> f32 {
+const fn f32_sample(bytes: &[u8]) -> f32 {
     let raw = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
     raw.clamp(-1.0, 1.0)
 }

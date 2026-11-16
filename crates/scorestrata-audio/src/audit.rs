@@ -295,7 +295,7 @@ pub fn audit_stereo(
     genre: Option<&str>,
 ) -> AuditReport {
     let len = left.len().min(right.len());
-    let mono: Vec<f32> = (0..len).map(|i| (left[i] + right[i]) * 0.5).collect();
+    let mono: Vec<f32> = (0..len).map(|i| f32::midpoint(left[i], right[i])).collect();
     audit_mono(&mono, sample_rate, genre)
 }
 

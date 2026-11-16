@@ -1473,7 +1473,7 @@ fn handle_analyze(path: &str, reference_path: Option<&str>, grid: bool) -> Resul
     let (left, right, sample_rate) =
         read_wav_file(&wav_path).context("Failed to read rendered WAV")?;
     let len = left.len().min(right.len());
-    let mono: Vec<f32> = (0..len).map(|i| (left[i] + right[i]) * 0.5).collect();
+    let mono: Vec<f32> = (0..len).map(|i| f32::midpoint(left[i], right[i])).collect();
     let genre = Some(project.config.genre.as_str());
 
     // Single STFT pass: `write_audit_files` runs `audit_mono` internally, so
