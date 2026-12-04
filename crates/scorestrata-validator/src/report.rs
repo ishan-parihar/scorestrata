@@ -180,7 +180,7 @@ fn build_scorecard(diagnostics: &[Diagnostic], profile: &ScoringProfile) -> Scor
             name: metric_name.clone(),
             value,
             severity,
-            scope: diags.first().map(|d| d.scope.clone()).unwrap_or_default(),
+            scope: diags.first().map_or_default(|d| d.scope.clone()),
             evidence_uri: evidence_uris.first().cloned().unwrap_or_default(),
             explanation: format!(
                 "{metric_name}: {warning_count} warnings, {error_count} errors, {critical_count} critical"
@@ -192,7 +192,7 @@ fn build_scorecard(diagnostics: &[Diagnostic], profile: &ScoringProfile) -> Scor
                 .collect(),
         });
 
-        weighted_score_sum += value * weight;
+        weighted_score_sum = value.mul_add(weight, weighted_score_sum);
         total_weight += weight;
     }
 
@@ -229,7 +229,6 @@ fn build_scorecard(diagnostics: &[Diagnostic], profile: &ScoringProfile) -> Scor
 }
 
 #[cfg(test)]
-#[expect(clippy::float_cmp, reason = "Tests assert exact profile constants")]
 mod tests {
     use super::*;
     use scorestrata_core::diagnostic::MetricScope;

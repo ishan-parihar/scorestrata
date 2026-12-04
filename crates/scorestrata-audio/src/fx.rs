@@ -90,9 +90,9 @@ pub fn apply_peaking_eq(buffer: &mut [f32], band: FreqBand, sample_rate: u32) {
     let q = band.q.max(0.01);
     let alpha = w0.sin() / (2.0 * q);
 
-    let b0 = 1.0 + alpha * a;
+    let b0 = alpha.mul_add(a, 1.0);
     let b1 = -2.0 * w0.cos();
-    let b2 = 1.0 - alpha * a;
+    let b2 = alpha.mul_add(-a, 1.0);
     let a0 = 1.0 + alpha / a;
     let a1 = -2.0 * w0.cos();
     let a2 = 1.0 - alpha / a;
@@ -127,7 +127,7 @@ pub fn apply_compressor(buffer: &mut [f32], cfg: CompressorCfg, sample_rate: u32
     for sample in buffer {
         let abs = sample.abs();
         let coef = if abs > env { attack_coef } else { release_coef };
-        env += coef * (abs - env);
+        env = f32::mul_add(coef, abs - env, env);
 
         let target_gain = if env > threshold {
             // Above threshold: output level = threshold + (env - threshold) / ratio
@@ -141,7 +141,7 @@ pub fn apply_compressor(buffer: &mut [f32], cfg: CompressorCfg, sample_rate: u32
         } else {
             release_coef
         };
-        gain_env += coef * (target_gain - gain_env);
+        gain_env = f32::mul_add(coef, target_gain - gain_env, gain_env);
 
         *sample *= gain_env * makeup;
     }
@@ -174,9 +174,9 @@ pub fn apply_sidechain(
         env = if kick_abs > env {
             kick_abs
         } else {
-            env + release_coef * (kick_abs - env)
+            release_coef.mul_add(kick_abs - env, env)
         };
-        let duck = 1.0 - depth * env.clamp(0.0, 1.0);
+        let duck = depth.mul_add(-env.clamp(0.0, 1.0), 1.0);
         *sample *= duck;
     }
 }
@@ -206,7 +206,7 @@ pub fn apply_reverb(buffer: &[f32], sample_rate: u32) -> Vec<f32> {
         for (o, &x) in buffer.iter().enumerate() {
             let delayed = line[idx];
             wet[o] += delayed;
-            line[idx] = x + comb_feedback * delayed;
+            line[idx] = f32::mul_add(comb_feedback, delayed, x);
             idx += 1;
             if idx >= *delay {
                 idx = 0;
@@ -224,7 +224,7 @@ pub fn apply_reverb(buffer: &[f32], sample_rate: u32) -> Vec<f32> {
             let input = wet[o];
             let delayed = line[idx];
             wet[o] = -input + delayed;
-            line[idx] = input + allpass_feedback * delayed;
+            line[idx] = f32::mul_add(allpass_feedback, delayed, input);
             idx += 1;
             if idx >= *delay {
                 idx = 0;
@@ -257,11 +257,11 @@ pub fn apply_delay(buffer: &[f32], sample_rate: u32, time_ms: f32, feedback: f32
         wet_l[i] = d_l;
         wet_r[i] = d_r;
         // Ping-pong: input feeds the opposite channel, feedback crosses over.
-        lp += damp * (feedback.mul_add(d_r, x) - lp);
+        lp = f32::mul_add(damp, feedback.mul_add(d_r, x) - lp, lp);
         line_l[idx] = lp;
         let lp2 = {
             let mut lp2 = 0.0f32;
-            lp2 += damp * (feedback.mul_add(d_l, x) - lp2);
+            lp2 = f32::mul_add(damp, feedback.mul_add(d_l, x) - lp2, lp2);
             lp2
         };
         line_r[idx] = lp2;

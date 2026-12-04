@@ -2350,7 +2350,7 @@ mod tests {
     #[test]
     fn project_summary_has_next_actions() {
         let summary = get_project_summary("proj_123");
-        assert!(!summary.next_actions.is_empty());
+        assert_ne!(summary.next_actions, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -2530,7 +2530,7 @@ mod tests {
         let mut project = scorestrata_testkit::melodic_techno_project();
         let view = reference_profile_resource(&project);
         assert!(!view.loaded, "testkit project has no reference by default");
-        assert!(view.band_energy_expected.is_empty());
+        assert_eq!(view.band_energy_expected, [] as [f32; 0]);
 
         project.spectral_reference = Some(scorestrata_core::domain::SpectralReference {
             track_name: "Ref_A".to_string(),
@@ -2691,7 +2691,7 @@ mod tests {
                 .any(|s| s.tools.iter().any(|t| t == "set_layer_register"))
         );
         // Mix/master + mistakes complete the guidance.
-        assert!(!playbook.mix_master.is_empty());
+        assert_ne!(playbook.mix_master, "");
         assert!(
             playbook
                 .common_mistakes

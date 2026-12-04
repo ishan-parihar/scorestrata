@@ -121,9 +121,11 @@ pub fn compare_measured(
     // Normalize centroid drift against a ~5 kHz reference span.
     let centroid_norm = (centroid_delta_hz / 5_000.0).clamp(-1.0, 1.0).abs();
     let overall = if lufs.is_some() {
-        (mean_band * 2.0 + lufs_norm * 0.3 + centroid_norm * 0.3).clamp(0.0, 1.0)
+        centroid_norm
+            .mul_add(0.3, lufs_norm.mul_add(0.3, mean_band * 2.0))
+            .clamp(0.0, 1.0)
     } else {
-        (mean_band * 2.0 + centroid_norm * 0.3).clamp(0.0, 1.0)
+        centroid_norm.mul_add(0.3, mean_band * 2.0).clamp(0.0, 1.0)
     };
     let labels = crate::analysis::band_labels();
     let diagnosis = format!(

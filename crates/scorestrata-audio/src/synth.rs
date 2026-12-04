@@ -268,7 +268,7 @@ pub fn apply_low_pass_filter(buffer: &mut [f32], cutoff: f32, resonance: f32, sa
     let mut y2 = 0.0f32;
     for sample in buffer.iter_mut() {
         let x = *sample;
-        let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        let y = a2.mul_add(-y2, a1.mul_add(-y1, b2.mul_add(x2, b1.mul_add(x1, b0 * x))));
         x2 = x1;
         x1 = x;
         y2 = y1;
@@ -494,7 +494,7 @@ pub fn render_note(
                 // Anti-alias before decimation: removes harmonics above the
                 // output Nyquist that the drive created.
                 decimated = os_filter.process(sub_x);
-                phase = (phase + inc * os_inc_scale) % 1.0;
+                phase = inc.mul_add(os_inc_scale, phase) % 1.0;
                 phase2 = (inc * os_inc_scale).mul_add(detune_ratio, phase2) % 1.0;
                 sub_phase = (inc * os_inc_scale).mul_add(0.5, sub_phase) % 1.0;
             }
@@ -512,8 +512,8 @@ pub fn render_note(
                 drive_norm,
             );
             phase = (phase + inc) % 1.0;
-            phase2 = (phase2 + inc * detune_ratio) % 1.0;
-            sub_phase = (sub_phase + inc * 0.5) % 1.0;
+            phase2 = inc.mul_add(detune_ratio, phase2) % 1.0;
+            sub_phase = inc.mul_add(0.5, sub_phase) % 1.0;
             sub_x
         };
 
@@ -646,7 +646,7 @@ fn xorshift32(state: &mut u32) -> f32 {
     *state = x;
     // Top 23 bits map to [-1, 1). 8_388_608 = 2^23.
     let u = (x >> 9) as f32 / 8_388_608.0;
-    u * 2.0 - 1.0
+    u.mul_add(2.0, -1.0)
 }
 
 /// Render a drum voice into the output buffer.
@@ -679,7 +679,7 @@ pub fn render_drum_note(kind: DrumKind, velocity: f32, sample_rate: f32, output:
                     0.0
                 };
                 // Soft saturation rounds the click off and adds body harmonics.
-                *s = (body * 1.6 + click).tanh() * 0.85 * velocity;
+                *s = body.mul_add(1.6, click).tanh() * 0.85 * velocity;
             }
         }
         DrumKind::Snare => {

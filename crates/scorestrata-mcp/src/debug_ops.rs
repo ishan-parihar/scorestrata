@@ -1031,7 +1031,7 @@ mod tests {
                 .any(|m| m.metric_name == "harmony.scale_compliance"),
             "scale compliance surfaced as a failed metric"
         );
-        assert!(!report.top_issues.is_empty());
+        assert_ne!(report.top_issues, [] as [std::string::String; 0]);
         assert!(
             report
                 .recommended_actions

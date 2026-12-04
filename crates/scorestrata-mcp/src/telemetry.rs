@@ -127,6 +127,6 @@ mod tests {
         let snap = snapshot();
         assert_eq!(snap.total_tool_calls(), 0);
         assert!((snap.patch_success_rate() - 0.0).abs() < f32::EPSILON);
-        assert!(snap.top_tools(5).is_empty());
+        assert_eq!(snap.top_tools(5), [] as [(&str, u32); 0]);
     }
 }

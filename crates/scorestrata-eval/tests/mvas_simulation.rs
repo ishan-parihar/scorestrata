@@ -23,7 +23,6 @@
 #![expect(
     clippy::unwrap_used,
     clippy::expect_used,
-    clippy::float_cmp,
     clippy::items_after_statements,
     clippy::similar_names,
     clippy::too_many_lines,
@@ -472,7 +471,10 @@ fn mvas_step_13_level4_audio_validation_loop() {
         "velocities adjusted"
     );
     let re_render = scorestrata_compiler::compile_project(&project).expect("recompiles");
-    assert!(!re_render.events.is_empty());
+    assert_ne!(
+        re_render.events,
+        [] as [scorestrata_compiler::timeline::TimelineEvent; 0]
+    );
 }
 
 /// Level-6 regression + genre-calibrated loudness (§11.6/§11.7): the agent
@@ -1448,7 +1450,7 @@ fn mvas_step_20_mcp_dispatcher_wire_protocol() {
         serde_json::json!({ "project_id": project_id, "job_id": "job_1" }),
     );
     assert_eq!(render.tool, "get_render_job");
-    assert!(!render.summary.is_empty());
+    assert_ne!(render.summary, "");
 
     let task = dispatch_tool(
         "get_next_task",
@@ -3498,7 +3500,7 @@ fn audio_plan_ss_analyze_flow_produces_audit_artifacts() {
         },
     )
     .expect("render succeeds");
-    assert!(!result.wav_bytes.is_empty());
+    assert_ne!(result.wav_bytes, [] as [u8; 0]);
 
     // The `ss analyze` path: write master.wav, read it back, audit it.
     let dir = std::env::temp_dir().join(format!("scorestrata_analyze_e2e_{}", project.id));

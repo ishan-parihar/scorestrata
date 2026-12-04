@@ -257,17 +257,15 @@ mod tests {
             id: LayerId::new(),
             name: "l".to_string(),
             instrument: "synth".to_string(),
-            pattern_instances: pattern_id
-                .map(|pid| {
-                    vec![PatternInstance {
-                        id: PatternInstanceId::new(),
-                        pattern_id: pid,
-                        start_tick: Tick::new(0),
-                        transpose: 0,
-                        velocity_multiplier: 1.0,
-                    }]
-                })
-                .unwrap_or_default(),
+            pattern_instances: pattern_id.map_or_default(|pid| {
+                vec![PatternInstance {
+                    id: PatternInstanceId::new(),
+                    pattern_id: pid,
+                    start_tick: Tick::new(0),
+                    transpose: 0,
+                    velocity_multiplier: 1.0,
+                }]
+            }),
             register,
             automation: vec![],
             fx: None,

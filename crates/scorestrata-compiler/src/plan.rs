@@ -2321,7 +2321,7 @@ mod tests {
         let drums = &plan.patterns[0];
         assert_eq!(drums.name, "Drums_16");
         assert_eq!(drums.steps.len(), 16);
-        assert!(drums.notes.is_empty());
+        assert_eq!(drums.notes.len(), 0);
         // Backbeat: step 4 (snare) and step 0 (kick) active.
         assert!(drums.steps[0].active);
         assert!(drums.steps[4].active);
@@ -2356,7 +2356,7 @@ mod tests {
         assert!(drums.steps[2].active); // offbeat hat
         // Power-chord guitar: root+fifth dyads only (all notes in 2..4).
         let guitar = &plan.patterns[2];
-        assert!(!guitar.notes.is_empty());
+        assert_ne!(guitar.notes.len(), 0);
         assert!(
             guitar
                 .notes

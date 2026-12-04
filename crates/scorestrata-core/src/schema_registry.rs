@@ -629,7 +629,7 @@ mod tests {
     #[test]
     fn every_schema_has_version_and_stability() {
         for entry in schema_registry() {
-            assert!(!entry.version.is_empty());
+            assert_ne!(entry.version.len(), 0);
             assert!(matches!(
                 entry.stability,
                 Stability::Alpha | Stability::Beta | Stability::Stable

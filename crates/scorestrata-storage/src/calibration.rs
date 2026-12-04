@@ -681,11 +681,7 @@ pub fn save_json<T: Serialize>(path: &Path, value: &T, label: &str) -> StorageRe
 /// # Errors
 ///
 /// Returns [`ScorestrataError::Io`] or [`ScorestrataError::Serialization`].
-pub fn load_json<T: DeserializeOwned>(
-    path: &Path,
-    default: T,
-    label: &str,
-) -> StorageResult<T> {
+pub fn load_json<T: DeserializeOwned>(path: &Path, default: T, label: &str) -> StorageResult<T> {
     if !path.exists() {
         return Ok(default);
     }
@@ -753,7 +749,6 @@ mod tests {
 
     #[test]
     #[expect(clippy::unwrap_used, reason = "Test asserts spec values are present")]
-    #[expect(clippy::float_cmp, reason = "Spec values are exact f32 literals")]
     fn default_genre_profiles_match_spec_targets() {
         let profiles = default_genre_profiles();
         assert!(!profiles.is_empty());

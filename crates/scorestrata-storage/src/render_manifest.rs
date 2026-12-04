@@ -380,8 +380,8 @@ mod tests {
         // unrelated id must not match manifests belonging to project "p34" —
         // the heuristic's boundary is pinned so short ids can't bleed across
         // projects.
-        assert!(store.manifests_for_project("p3").is_empty());
-        assert!(store.manifests_for_project("x99").is_empty());
+        assert_eq!(store.manifests_for_project("p3").len(), 0);
+        assert_eq!(store.manifests_for_project("x99").len(), 0);
     }
 
     #[test]

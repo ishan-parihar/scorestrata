@@ -1550,7 +1550,7 @@ mod tests {
         #[expect(clippy::unwrap_used, reason = "Test assertions")]
         let result = render_notes(&notes, 120, 48_000, &[]).unwrap();
         assert_eq!(&result.wav_bytes[0..4], b"RIFF");
-        assert!(!result.checksum.is_empty());
+        assert_ne!(result.checksum, "");
         assert!(result.duration_seconds > 0.4);
     }
 
@@ -1933,8 +1933,8 @@ mod tests {
             for i in 0..frames {
                 let l = f64::from(i16::from_le_bytes([data[i * 4], data[i * 4 + 1]])) / 32768.0;
                 let r = f64::from(i16::from_le_bytes([data[i * 4 + 2], data[i * 4 + 3]])) / 32768.0;
-                left_energy += l * l;
-                right_energy += r * r;
+                left_energy = f64::mul_add(l, l, left_energy);
+                right_energy = f64::mul_add(r, r, right_energy);
             }
             (left_energy - right_energy).abs()
         };
@@ -1960,7 +1960,7 @@ mod tests {
         #[expect(clippy::unwrap_used, reason = "Test assertions")]
         let result = render_notes(&[], 120, 48_000, &[]).unwrap();
         assert_eq!(result.duration_seconds, 0.0);
-        assert!(!result.wav_bytes.is_empty()); // RIFF header still present
+        assert_ne!(result.wav_bytes, [] as [u8; 0]); // RIFF header still present
     }
 
     #[test]
@@ -1975,7 +1975,7 @@ mod tests {
         #[expect(clippy::unwrap_used, reason = "Test assertions")]
         let result = render_notes(&notes, 120, 48_000, &[]).unwrap();
         assert!(result.analysis.integrated_lufs > -70.0);
-        assert!(!result.mono_samples.is_empty());
+        assert_ne!(result.mono_samples, [] as [f32; 0]);
         assert!(!result.analysis.clipping_detected);
     }
 
@@ -2003,7 +2003,7 @@ mod tests {
         assert_eq!(stems[0].layer_name, "Drums");
         assert_eq!(stems[1].layer_name, "Bass");
         assert_eq!(&stems[0].wav_bytes[0..4], b"RIFF");
-        assert!(!stems[0].checksum.is_empty());
+        assert_ne!(stems[0].checksum, "");
         assert_eq!(
             master.analysis.integrated_lufs.to_bits(),
             master.analysis.integrated_lufs.to_bits()
@@ -2100,8 +2100,8 @@ mod tests {
         for i in 0..frames {
             let l = f64::from(i16::from_le_bytes([data[i * 4], data[i * 4 + 1]])) / 32768.0;
             let r = f64::from(i16::from_le_bytes([data[i * 4 + 2], data[i * 4 + 3]])) / 32768.0;
-            left_energy += l * l;
-            right_energy += r * r;
+            left_energy = f64::mul_add(l, l, left_energy);
+            right_energy = f64::mul_add(r, r, right_energy);
         }
         // Panned layers (lead +0.35, octave −0.35) make the channels differ
         // while both carry real signal.

@@ -474,7 +474,6 @@ pub fn run_golden_assertions(
 #[cfg(test)]
 #[expect(
     clippy::unwrap_used,
-    clippy::float_cmp,
     reason = "Tests unwrap fixture configs and assert exact gate constants"
 )]
 mod tests {

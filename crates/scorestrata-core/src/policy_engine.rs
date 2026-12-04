@@ -357,7 +357,7 @@ mod tests {
         let refs = policy_refs_from_check(&check);
         assert!(!refs.is_empty());
         for r in &refs {
-            assert!(!r.rule.is_empty());
+            assert_ne!(r.rule.len(), 0);
         }
     }
 }

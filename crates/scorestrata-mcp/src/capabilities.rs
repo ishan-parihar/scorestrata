@@ -856,9 +856,9 @@ mod tests {
     fn capabilities_manifest_is_valid() {
         let caps = get_capabilities();
         assert_eq!(caps.system, "scorestrata");
-        assert!(!caps.features.is_empty());
+        assert_ne!(caps.features, [] as [&str; 0]);
         assert!(!caps.tools.is_empty());
-        assert!(!caps.resources.is_empty());
+        assert_ne!(caps.resources, [] as [&str; 0]);
         assert!(caps.budgets.supports_budgets);
     }
 
@@ -866,15 +866,15 @@ mod tests {
     fn every_tool_has_required_fields() {
         let caps = get_capabilities();
         for tool in &caps.tools {
-            assert!(!tool.name.is_empty());
-            assert!(!tool.version.is_empty());
+            assert_ne!(tool.name, "");
+            assert_ne!(tool.version, "");
             assert!(["alpha", "beta", "stable"].contains(&tool.stability));
             assert!(["read-only", "mutating", "render"].contains(&tool.side_effects));
             assert!(
                 ["read", "write", "render", "engineering", "governance"]
                     .contains(&tool.safety_class)
             );
-            assert!(!tool.category.is_empty());
+            assert_ne!(tool.category, "");
         }
     }
 

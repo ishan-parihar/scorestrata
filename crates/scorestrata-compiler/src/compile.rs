@@ -544,7 +544,7 @@ mod tests {
         assert_eq!(timeline.event_count(), 4);
         assert_eq!(timeline.bpm, 124);
         assert!(timeline.total_ticks >= 960);
-        assert!(!timeline.input_hash.is_empty());
+        assert_ne!(timeline.input_hash.len(), 0);
     }
 
     #[test]

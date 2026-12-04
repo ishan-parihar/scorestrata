@@ -2558,7 +2558,6 @@ fn handle_tool(name: &str, params_json: Option<&str>) -> Result<()> {
 #[expect(
     clippy::unwrap_used,
     clippy::expect_used,
-    clippy::float_cmp,
     reason = "Test code uses unwrap/expect and asserts exact float config values"
 )]
 mod tests {

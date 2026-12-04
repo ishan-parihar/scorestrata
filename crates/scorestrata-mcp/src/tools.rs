@@ -430,10 +430,9 @@ pub fn scoring_profile_for_genre(genre: &str) -> scorestrata_validator::report::
     scorestrata_storage::calibration::default_genre_profiles()
         .into_iter()
         .find(|p| p.name == genre)
-        .map(|p| {
+        .map_or_default(|p| {
             scorestrata_validator::report::ScoringProfile::with_genre_weights(p.metric_weights)
         })
-        .unwrap_or_default()
 }
 
 /// Run Level 6 regression detection (§11.2 L6, §11.7).
@@ -3541,7 +3540,9 @@ pub fn extend_arrangement(params: &ExtendArrangementParams) -> ToolReceipt {
             focus_uris: vec![],
             next_actions: vec!["get_project_summary".to_string()],
             cost: ToolCost::default(),
-            warnings: vec!["No project payload — supply the serialized project to mutate".to_string()],
+            warnings: vec![
+                "No project payload — supply the serialized project to mutate".to_string(),
+            ],
             dry_run: false,
             diagnostics: vec![],
         };
@@ -4820,8 +4821,7 @@ pub fn set_bus_graph(params: &SetBusGraphParams) -> ToolReceipt {
     let group_names: Vec<String> = project
         .bus_graph
         .as_ref()
-        .map(|g| g.groups.iter().map(|b| b.name.clone()).collect())
-        .unwrap_or_default();
+        .map_or_default(|g| g.groups.iter().map(|b| b.name.clone()).collect());
     let ir = project
         .bus_graph
         .as_ref()
@@ -9990,7 +9990,6 @@ pub fn cancel_render_job(params: &CancelRenderJobParams) -> ToolReceipt {
 
 #[cfg(test)]
 #[expect(
-    clippy::float_cmp,
     clippy::unwrap_used,
     clippy::cast_precision_loss,
     reason = "Tests assert exact float identities, unwrap fixtures, and bounded index casts"
@@ -10667,7 +10666,7 @@ mod tests {
         };
         let receipt = plan_arrangement(&params);
         assert!(matches!(receipt.status, ToolStatus::Failed));
-        assert!(!receipt.warnings.is_empty());
+        assert_ne!(receipt.warnings, [] as [std::string::String; 0]);
     }
 
     // ── Composition mutation tools tests ────────────────────────────
@@ -12581,7 +12580,7 @@ mod tests {
         let receipt = create_project(&params);
         assert!(matches!(receipt.status, ToolStatus::Succeeded));
         assert!(receipt.summary.contains("Dark Techno Track"));
-        assert!(!receipt.next_actions.is_empty());
+        assert_ne!(receipt.next_actions, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -12614,7 +12613,7 @@ mod tests {
         let receipt = get_project_summary(&params);
         assert!(matches!(receipt.status, ToolStatus::Succeeded));
         assert!(receipt.summary.contains("stub"));
-        assert!(!receipt.warnings.is_empty());
+        assert_ne!(receipt.warnings, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -12635,7 +12634,7 @@ mod tests {
         assert!(receipt.summary.contains("melodic_techno"));
         assert!(receipt.summary.contains("140 BPM"));
         assert!(receipt.summary.contains("C minor"));
-        assert!(receipt.warnings.is_empty());
+        assert_eq!(receipt.warnings, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -13120,7 +13119,7 @@ mod tests {
             receipt.score_delta.get("render.complete"),
             Some(&"true".to_string())
         );
-        assert!(receipt.warnings.is_empty());
+        assert_eq!(receipt.warnings, [] as [std::string::String; 0]);
 
         // Tampered bytes must be reported as a checksum mismatch.
         let mut tampered = bytes;
@@ -13336,7 +13335,7 @@ mod tests {
         let project = scorestrata_testkit::melodic_techno_project();
         let (layers, master) =
             render_project_to_layer_audit(&project, None).expect("layer audit renders");
-        assert!(!layers.is_empty());
+        assert_ne!(layers, [] as [scorestrata_audio::audit::LayerAuditEntry; 0]);
         let reference = scorestrata_audio::reference::analyze_reference_wav(
             &master.wav_bytes,
             "inline:baseline",
@@ -13570,7 +13569,7 @@ mod tests {
             .score_delta
             .get("manifest.manifest_hash")
             .expect("manifest hash on receipt");
-        assert!(!hash.is_empty());
+        assert_ne!(hash, "");
         assert!(
             receipt
                 .next_actions
@@ -13729,7 +13728,7 @@ mod tests {
         );
         assert!(receipt.summary.contains("stems"));
         assert!(receipt.score_delta.contains_key("render.stems"));
-        assert!(!receipt.evidence_uris.is_empty());
+        assert_ne!(receipt.evidence_uris, [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -13763,7 +13762,7 @@ mod tests {
         );
         assert!(receipt.summary.contains("stereo stems"));
         assert!(receipt.score_delta.contains_key("render.stereo_stems"));
-        assert!(!receipt.evidence_uris.is_empty());
+        assert_ne!(receipt.evidence_uris, [] as [std::string::String; 0]);
     }
 
     #[test]

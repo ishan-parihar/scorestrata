@@ -40,7 +40,7 @@ pub fn estimate_segment_energy(segment: &Segment) -> f32 {
         reason = "Energy estimation for music validation"
     )]
     let bar_factor = segment.bars as f32 / 32.0; // normalize to 0..1
-    (layer_factor * 0.6 + bar_factor * 0.4).min(1.0)
+    bar_factor.mul_add(0.4, layer_factor * 0.6).min(1.0)
 }
 
 /// Check the transition between two adjacent segments.

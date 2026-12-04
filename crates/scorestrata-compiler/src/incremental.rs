@@ -610,7 +610,7 @@ mod tests {
             second.observability.events_reused,
             first.timeline.event_count()
         );
-        assert!(second.observability.invalidations.is_empty());
+        assert_eq!(second.observability.invalidations.len(), 0);
     }
 
     #[test]

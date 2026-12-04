@@ -278,8 +278,8 @@ pub fn apply_master_chain(
                     let sr = if k == 0 { xr } else { 0.0 };
                     let cl = soft_clip(sl, sat.softness);
                     let cr = soft_clip(sr, sat.softness);
-                    lp_l += lp_alpha * (cl - lp_l);
-                    lp_r += lp_alpha * (cr - lp_r);
+                    lp_l = lp_alpha.mul_add(cl - lp_l, lp_l);
+                    lp_r = lp_alpha.mul_add(cr - lp_r, lp_r);
                     if k == 0 {
                         acc_l = lp_l;
                         acc_r = lp_r;
@@ -347,7 +347,7 @@ pub fn dither_buffer(samples: &mut [f32], cfg: &DitherCfg) {
         // Quantize onto the bit grid: divide by the LSB step, round to the
         // nearest grid index, then scale back. (Rounding the raw sample
         // would collapse every sample onto ±1.0/0 — full-scale destruction.)
-        let quantized = ((*s + tpdf * step) / step).round() * step;
+        let quantized = (tpdf.mul_add(step, *s) / step).round() * step;
         *s = quantized;
     }
 }

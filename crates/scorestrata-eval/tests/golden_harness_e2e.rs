@@ -391,7 +391,10 @@ fn golden_lp_nu_metal_demo_passes_full_gates() {
 
     // ── Compile determinism ──────────────────────────────────────────
     let timeline = scorestrata_compiler::compile_project(&project).expect("compiles");
-    assert!(!timeline.events.is_empty());
+    assert_ne!(
+        timeline.events,
+        [] as [scorestrata_compiler::timeline::TimelineEvent; 0]
+    );
     let again = scorestrata_compiler::compile_project(&project).expect("compiles again");
     assert_eq!(
         timeline.content_hash(),
@@ -464,7 +467,10 @@ fn eval_harness_reports_real_metrics() {
     project.status = scorestrata_core::domain::ProjectStatus::ConfigApproved;
 
     let timeline = scorestrata_compiler::compile_project(&project).expect("compiles");
-    assert!(!timeline.events.is_empty());
+    assert_ne!(
+        timeline.events,
+        [] as [scorestrata_compiler::timeline::TimelineEvent; 0]
+    );
     // Determinism: same project → same timeline hash.
     let timeline2 = scorestrata_compiler::compile_project(&project).expect("compiles again");
     assert_eq!(timeline.content_hash(), timeline2.content_hash());

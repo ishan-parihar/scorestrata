@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn archived_is_terminal() {
-        assert!(reachable_from(Archived).is_empty());
+        assert_eq!(reachable_from(Archived).len(), 0);
     }
 
     #[test]
@@ -419,7 +419,7 @@ mod tests {
     #[test]
     fn state_machine_summary_is_non_empty() {
         let summary = state_machine_summary();
-        assert!(!summary.is_empty());
+        assert_ne!(summary.len(), 0);
         assert!(summary.contains("BriefReceived"));
     }
 

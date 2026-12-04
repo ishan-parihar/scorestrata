@@ -1015,7 +1015,6 @@ mod tests {
 
     #[test]
     #[expect(clippy::expect_used, reason = "Test asserts diagnosis presence")]
-    #[expect(clippy::float_cmp, reason = "Target is an exact f32 literal")]
     fn audio_diagnosis_detects_under_loud_master() {
         let kernel = AgentKernel::new(ProjectId::new());
         // -30 LUFS is far below the -14 target.
@@ -1029,7 +1028,6 @@ mod tests {
 
     #[test]
     #[expect(clippy::expect_used, reason = "Test asserts diagnosis presence")]
-    #[expect(clippy::float_cmp, reason = "Target is an exact f32 literal")]
     fn audio_diagnosis_uses_genre_calibrated_target() {
         let config = AgentConfig {
             genre: Some("melodic_techno".to_string()),
@@ -1716,7 +1714,7 @@ mod tests {
         );
 
         assert_eq!(packet.top_issues.len(), 2);
-        assert!(packet.attempted_actions.is_empty());
+        assert_eq!(packet.attempted_actions, [] as [std::string::String; 0]);
         assert_eq!(packet.suggested_actions.len(), 3);
         assert!((packet.current_score - 0.72).abs() < f32::EPSILON);
     }

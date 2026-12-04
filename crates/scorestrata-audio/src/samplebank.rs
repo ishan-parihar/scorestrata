@@ -506,7 +506,10 @@ mod tests {
                 "{name} has DSP notes"
             );
         }
-        assert!(kit_voice_names("industrial").is_empty());
+        assert_eq!(
+            kit_voice_names("industrial"),
+            [] as [std::string::String; 0]
+        );
         assert_eq!(kit_character("industrial"), "unknown kit");
     }
 }

@@ -579,7 +579,7 @@ mod tests {
         assert_eq!(diagnostics.len(), 1);
         assert_eq!(diagnostics[0].code, "METRIC_REGRESSION_DETECTED");
         assert!(!diagnostics[0].suggested_patches.is_empty());
-        assert!(!diagnostics[0].evidence_uris.is_empty());
+        assert_ne!(diagnostics[0].evidence_uris, [] as [std::string::String; 0]);
     }
 
     #[test]

@@ -435,6 +435,6 @@ mod tests {
         bb.add_escalation("stagnation_detected".to_string());
         assert_eq!(bb.escalation_flags.len(), 1);
         bb.clear_escalations();
-        assert!(bb.escalation_flags.is_empty());
+        assert_eq!(bb.escalation_flags, [] as [std::string::String; 0]);
     }
 }

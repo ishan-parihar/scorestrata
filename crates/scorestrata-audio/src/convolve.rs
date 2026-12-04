@@ -71,7 +71,7 @@ pub fn embedded_ir(kind: &str, sample_rate: u32) -> ImpulseResponse {
         let cutoff = 12_000.0_f32.mul_add(1.0 - hf_damp, 800.0 * hf_damp / 4.0_f32.mul_add(t, 1.0));
         let coef = one_pole_coef(cutoff, sr);
         let noise = rng.next_f32().mul_add(2.0, -1.0);
-        lp += coef * (noise - lp);
+        lp = coef.mul_add(noise - lp, lp);
         let env = (-3.0 * t / tail_s).exp();
         // Early-reflection clustering: first ~30 ms is denser.
         let density_scale = if i < (0.03 * sr) as usize {
