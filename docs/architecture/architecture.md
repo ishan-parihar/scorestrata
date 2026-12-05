@@ -1,3 +1,8 @@
+---
+verified: "791e068c263e673fa9ef0ab5884c1d0801e62569"
+covers: "crates/**"
+---
+
 # Scorestrata Architecture Blueprint
 
 Rust-first, compiler-minded, validation-oriented, MCP-exposed, and agent-friendly. Scorestrata is a **closed-loop agentic system** where AI agents can:
